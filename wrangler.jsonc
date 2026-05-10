@@ -1,0 +1,16 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "browserfetch",
+  "compatibility_date": "2026-05-10",
+  "observability": {
+    "enabled": true,
+  },
+  "assets": {
+    "not_found_handling": "single-page-application",
+  },
+  "compatibility_flags": ["nodejs_compat"],
+  "route": {
+    "pattern": "browserfetch.0w0.foo",
+    "custom_domain": true,
+  },
+}
