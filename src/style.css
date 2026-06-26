@@ -3,8 +3,8 @@
   line-height: 1.4;
   font-weight: 400;
   color-scheme: dark;
-  color: #c0c5ce;
-  background: #242933;
+  color: #d8dee9;
+  background: #1f242b;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -19,7 +19,7 @@
 
 body {
   min-height: 100vh;
-  background: #242933;
+  background: #1f242b;
 }
 
 #app {

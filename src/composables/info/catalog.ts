@@ -30,7 +30,9 @@ const GPU_UNAVAILABLE = "WebGL renderer not available";
 const GPU_VENDOR_UNAVAILABLE = "WEBGL_debug_renderer_info is not available";
 const WEBGL_UNAVAILABLE = "WebGL context not available";
 const CONNECTION_UNAVAILABLE = "Network Information API not supported";
-const STORAGE_UNAVAILABLE = "Storage access blocked";
+const LOCAL_STORAGE_BLOCKED = "Storage access blocked";
+const SESSION_STORAGE_BLOCKED = "Storage access blocked";
+const INDEXED_DB_BLOCKED = "Storage access blocked";
 const VIBRATION_UNAVAILABLE = "Vibration API not supported";
 const WEBASSEMBLY_UNAVAILABLE = "WebAssembly not supported";
 const SERVICE_WORKER_UNAVAILABLE = "Service Worker API not supported";
@@ -137,7 +139,7 @@ export function buildDiagnostics(sources: DiagnosticSources): DiagnosticItem[] {
     availabilityItem("Host", "System", sources.host, HOST_UNAVAILABLE, true),
 
     browserIdentityItem("Browser", sources.browser.browser, sources.browser.version, true),
-    availabilityItem("Browser Engine", "Browser", sources.browser.engine, BROWSER_ENGINE_UNAVAILABLE),
+    availabilityItem("Browser Engine", "Browser", sources.browser.engine, BROWSER_ENGINE_UNAVAILABLE, true),
 
     availableItem("Resolution", "Display", sources.display.resolution, true),
     availabilityItem("Orientation", "Display", sources.display.orientation, ORIENTATION_UNAVAILABLE),
@@ -149,23 +151,23 @@ export function buildDiagnostics(sources: DiagnosticSources): DiagnosticItem[] {
     availabilityItem("JS Heap", "Hardware", sources.hardware.jsMemory, JS_MEMORY_UNAVAILABLE),
     availabilityItem("GPU", "Hardware", sources.hardware.gpu, GPU_UNAVAILABLE, true),
     availableItem("Theme", "Display", sources.display.theme, true),
+    availabilityItem("Platform", "Platform", sources.platform, PLATFORM_UNAVAILABLE, true),
     availabilityItem("GPU Vendor", "Hardware", sources.hardware.gpuVendor, GPU_VENDOR_UNAVAILABLE),
     availabilityItem("WebGL", "Hardware", sources.hardware.webgl, WEBGL_UNAVAILABLE),
     sources.hardware.battery === null
       ? unavailableItem("Battery", "Hardware", "N/A", BATTERY_UNAVAILABLE)
       : availableItem("Battery", "Hardware", sources.hardware.battery),
 
-    availabilityItem("Platform", "Platform", sources.platform, PLATFORM_UNAVAILABLE),
     availabilityItem("Connection", "Platform", sources.network.connection, CONNECTION_UNAVAILABLE),
-    availableItem("Online", "Platform", sources.network.online),
+    availableItem("Online", "Platform", sources.network.online, true),
     availableItem("Touch", "Platform", sources.hardware.touch),
     availableItem("Max Touch Points", "Platform", sources.hardware.maxTouchPoints),
     availabilityItem("Vibration", "Platform", sources.hardware.vibration, VIBRATION_UNAVAILABLE),
 
     availableItem("Cookies", "Storage / Privacy", sources.storage.cookies),
-    availabilityItem("LocalStorage", "Storage / Privacy", sources.storage.localStorage, STORAGE_UNAVAILABLE),
-    availabilityItem("SessionStorage", "Storage / Privacy", sources.storage.sessionStorage, STORAGE_UNAVAILABLE),
-    availabilityItem("IndexedDB", "Storage / Privacy", sources.storage.indexedDB, STORAGE_UNAVAILABLE),
+    availabilityItem("LocalStorage", "Storage / Privacy", sources.storage.localStorage, LOCAL_STORAGE_BLOCKED),
+    availabilityItem("SessionStorage", "Storage / Privacy", sources.storage.sessionStorage, SESSION_STORAGE_BLOCKED),
+    availabilityItem("IndexedDB", "Storage / Privacy", sources.storage.indexedDB, INDEXED_DB_BLOCKED),
     availableItem("PDF Viewer", "Storage / Privacy", sources.storage.pdfViewer),
     availableItem("WebDriver", "Storage / Privacy", sources.features.webdriver),
     availableItem("DoNotTrack", "Storage / Privacy", sources.features.doNotTrack),

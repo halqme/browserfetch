@@ -5,6 +5,10 @@ defineProps<{
   info: InfoItem[];
   loading: boolean;
 }>();
+
+defineEmits<{
+  details: [];
+}>();
 </script>
 
 <template>
@@ -14,13 +18,14 @@ defineProps<{
       <span class="label">{{ item.label }}:</span>
       <span class="value">{{ item.value }}</span>
     </div>
+    <button class="details-link" @click="$emit('details')">View details →</button>
   </div>
 </template>
 
 <style scoped>
 .loading {
-  color: #8fa1b3;
-  font-size: 18px;
+  color: #a3be8c;
+  font-size: 14px;
 }
 
 .info-list {
@@ -31,32 +36,37 @@ defineProps<{
 }
 
 .info-row {
-  display: flex;
   gap: 12px;
+  padding: 0;
 }
 
 .label {
-  color: #81a1c1;
-  min-width: 120px;
-  flex-shrink: 0;
+  color: #88c0d0;
   font-weight: 500;
   letter-spacing: 0.02em;
-}
-
-.label::after {
-  content: ":";
-  margin-left: 2px;
+  max-width: 160px;
+  min-width: 160px;
 }
 
 .value {
   color: #d8dee9;
   word-break: break-word;
+  max-width: 380px;
+}
+
+.details-link {
+  text-align: left;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: #88c0d0;
+  font: inherit;
+  cursor: pointer;
 }
 
 @media (max-width: 768px) {
   .label {
-    min-width: 100px;
-    padding: 0 5%;
+    min-width: 0;
   }
 }
 </style>

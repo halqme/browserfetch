@@ -1,30 +1,71 @@
 <script setup lang="ts">
+import { onBeforeUnmount, onMounted, ref } from "vue";
+
 import { useSystemInfo } from "./composables/useSystemInfo";
 import { useOSDetector } from "./composables/useOSDetector";
 import AsciiHeader from "./components/AsciiHeader.vue";
+import DiagnosticsView from "./components/DiagnosticsView.vue";
 import InfoList from "./components/InfoList.vue";
 
-const { info, loading } = useSystemInfo();
-const { detectedOS } = useOSDetector(info);
+const { topInfo, diagnostics, loading } = useSystemInfo();
+const { detectedOS } = useOSDetector(topInfo);
+
+const view = ref<"summary" | "detail">("summary");
+
+const syncView = () => {
+  view.value = window.location.pathname === "/detail" ? "detail" : "summary";
+};
+
+const openView = (next: "summary" | "detail") => {
+  const url = next === "detail" ? "/detail" : "/";
+  window.history.pushState({}, "", url);
+  syncView();
+};
+
+const handlePopState = () => syncView();
+
+onMounted(() => {
+  syncView();
+  window.addEventListener("popstate", handlePopState);
+});
+
+onBeforeUnmount(() => {
+  window.removeEventListener("popstate", handlePopState);
+});
 </script>
 
 <template>
-  <div class="fastfetch">
-    <div class="content">
-      <AsciiHeader :os="detectedOS" />
-      <InfoList :info="info" :loading="loading" />
-    </div>
+  <div class="app-shell">
+    <main class="fastfetch">
+      <div class="content">
+        <AsciiHeader :os="detectedOS" />
+        <InfoList
+          v-if="view === 'summary'"
+          :info="topInfo"
+          :loading="loading"
+          @details="openView('detail')"
+        />
+        <div v-else class="detail-body">
+          <DiagnosticsView :diagnostics="diagnostics" />
+          <button class="detail-link" @click="openView('summary')">View summary</button>
+        </div>
+      </div>
+    </main>
   </div>
 </template>
 
 <style scoped>
-.fastfetch {
+.app-shell {
   font-family:
     "SF Mono", "Monaco", "Inconsolata", "Fira Mono", "Droid Sans Mono", "Source Code Pro", monospace;
+  min-height: 100vh;
   background: linear-gradient(135deg, #242933 0%, #2d323b 100%);
-  border: 1px solid #3b4252;
   color: #c0c5ce;
-  padding: 32px 48px;
+  min-width: 320px;
+}
+
+.fastfetch {
+  padding: 24px 48px 32px;
   min-height: 100vh;
   font-size: 11px;
   line-height: 1;
@@ -33,14 +74,29 @@ const { detectedOS } = useOSDetector(info);
 .content {
   display: flex;
   gap: 32px;
-  max-width: 645px;
+  max-width: 980px;
   margin: 0 auto;
 }
 
-@media (max-width: 768px) {
+.detail-body {
+  display: grid;
+  gap: 8px;
+  flex: 1;
+}
+
+.detail-link {
+  text-align: left;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: #88c0d0;
+  font: inherit;
+  cursor: pointer;
+}
+
+@media (max-width: 512px) {
   .fastfetch {
     padding: 16px;
-    font-size: 12px;
   }
 
   .content {

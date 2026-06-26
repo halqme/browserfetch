@@ -113,7 +113,6 @@ const asciiArt = computed(() => {
 
 <template>
   <div>
-    <pre>&nbsp;</pre>
     <pre class="ascii">{{ asciiArt }}</pre>
   </div>
 </template>

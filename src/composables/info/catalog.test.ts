@@ -68,11 +68,14 @@ describe("buildDiagnostics", () => {
       "OS",
       "Host",
       "Browser",
+      "Browser Engine",
       "Resolution",
       "CPU Cores",
       "Memory",
       "GPU",
       "Theme",
+      "Platform",
+      "Online",
     ]);
     expect(diagnostics.find((item) => item.label === "USB")).toMatchObject({
       status: "unavailable",
@@ -85,6 +88,10 @@ describe("buildDiagnostics", () => {
     expect(diagnostics.find((item) => item.label === "LocalStorage")).toMatchObject({
       status: "unavailable",
       reason: "Storage access blocked",
+    });
+    expect(diagnostics.find((item) => item.label === "IndexedDB")).toMatchObject({
+      status: "available",
+      value: "Available",
     });
     expect(diagnostics.find((item) => item.label === "Referrer")).toMatchObject({
       status: "available",
@@ -105,6 +112,10 @@ describe("buildDiagnostics", () => {
       },
     });
 
+    expect(diagnostics.find((item) => item.label === "CPU Cores")).toMatchObject({
+      status: "available",
+      value: 8,
+    });
     expect(diagnostics.find((item) => item.label === "Memory")).toMatchObject({
       status: "unavailable",
       reason: "Device Memory API not supported",
