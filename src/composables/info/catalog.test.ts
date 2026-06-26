@@ -114,6 +114,49 @@ describe("buildDiagnostics", () => {
       reason: "WebGL renderer not available",
     });
   });
+
+  it("marks unavailable identity and orientation values", () => {
+    const diagnostics = buildDiagnostics({
+      ...baseSources,
+      os: "Unknown",
+      host: "Unknown",
+      platform: "Unknown",
+      browser: {
+        engine: "Unknown",
+        browser: "Unknown",
+        version: "Unknown",
+      },
+      display: {
+        ...baseSources.display,
+        orientation: "N/A",
+      },
+    });
+
+    expect(diagnostics.find((item) => item.label === "OS")).toMatchObject({
+      status: "unavailable",
+      reason: "Operating system could not be identified",
+    });
+    expect(diagnostics.find((item) => item.label === "Host")).toMatchObject({
+      status: "unavailable",
+      reason: "Hostname not available",
+    });
+    expect(diagnostics.find((item) => item.label === "Browser")).toMatchObject({
+      status: "unavailable",
+      reason: "Browser could not be identified",
+    });
+    expect(diagnostics.find((item) => item.label === "Browser Engine")).toMatchObject({
+      status: "unavailable",
+      reason: "Browser engine could not be identified",
+    });
+    expect(diagnostics.find((item) => item.label === "Orientation")).toMatchObject({
+      status: "unavailable",
+      reason: "Screen orientation API not available",
+    });
+    expect(diagnostics.find((item) => item.label === "Platform")).toMatchObject({
+      status: "unavailable",
+      reason: "Platform not available",
+    });
+  });
 });
 
 describe("groupDiagnosticsByCategory", () => {

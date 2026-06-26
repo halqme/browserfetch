@@ -15,6 +15,12 @@ const CATEGORY_ORDER: InfoCategory[] = [
   "Web APIs",
 ];
 
+const OS_UNAVAILABLE = "Operating system could not be identified";
+const HOST_UNAVAILABLE = "Hostname not available";
+const BROWSER_UNAVAILABLE = "Browser could not be identified";
+const BROWSER_ENGINE_UNAVAILABLE = "Browser engine could not be identified";
+const PLATFORM_UNAVAILABLE = "Platform not available";
+const ORIENTATION_UNAVAILABLE = "Screen orientation API not available";
 const PERMISSION_REQUIRED = "Permission or secure context required";
 const SECURE_CONTEXT_REQUIRED = "Secure context required";
 const BATTERY_UNAVAILABLE = "Battery API not supported";
@@ -107,6 +113,18 @@ function browserApiItem(
     : conditionalItem(label, "Web APIs", value, PERMISSION_REQUIRED);
 }
 
+function browserIdentityItem(
+  label: string,
+  browserName: string,
+  browserVersion: string,
+  showOnTop = false,
+): DiagnosticItem {
+  const value = `${browserName} ${browserVersion}`;
+  return isUnavailableValue(browserName) || isUnavailableValue(browserVersion)
+    ? unavailableItem(label, "Browser", value, BROWSER_UNAVAILABLE, showOnTop)
+    : availableItem(label, "Browser", value, showOnTop);
+}
+
 function secureContextApiItem(label: string, value: string): DiagnosticItem {
   return isUnavailableValue(value)
     ? unavailableItem(label, "Web APIs", value, SERVICE_WORKER_UNAVAILABLE)
@@ -115,19 +133,14 @@ function secureContextApiItem(label: string, value: string): DiagnosticItem {
 
 export function buildDiagnostics(sources: DiagnosticSources): DiagnosticItem[] {
   return [
-    availableItem("OS", "System", sources.os, true),
-    availableItem("Host", "System", sources.host, true),
+    availabilityItem("OS", "System", sources.os, OS_UNAVAILABLE, true),
+    availabilityItem("Host", "System", sources.host, HOST_UNAVAILABLE, true),
 
-    availableItem(
-      "Browser",
-      "Browser",
-      `${sources.browser.browser} ${sources.browser.version}`,
-      true,
-    ),
-    availableItem("Browser Engine", "Browser", sources.browser.engine),
+    browserIdentityItem("Browser", sources.browser.browser, sources.browser.version, true),
+    availabilityItem("Browser Engine", "Browser", sources.browser.engine, BROWSER_ENGINE_UNAVAILABLE),
 
     availableItem("Resolution", "Display", sources.display.resolution, true),
-    availableItem("Orientation", "Display", sources.display.orientation),
+    availabilityItem("Orientation", "Display", sources.display.orientation, ORIENTATION_UNAVAILABLE),
     availableItem("Color Depth", "Display", sources.display.colorDepth),
     availableItem("Pixel Ratio", "Display", sources.display.pixelRatio),
 
@@ -142,7 +155,7 @@ export function buildDiagnostics(sources: DiagnosticSources): DiagnosticItem[] {
       ? unavailableItem("Battery", "Hardware", "N/A", BATTERY_UNAVAILABLE)
       : availableItem("Battery", "Hardware", sources.hardware.battery),
 
-    availableItem("Platform", "Platform", sources.platform),
+    availabilityItem("Platform", "Platform", sources.platform, PLATFORM_UNAVAILABLE),
     availabilityItem("Connection", "Platform", sources.network.connection, CONNECTION_UNAVAILABLE),
     availableItem("Online", "Platform", sources.network.online),
     availableItem("Touch", "Platform", sources.hardware.touch),
