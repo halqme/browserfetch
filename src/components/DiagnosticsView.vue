@@ -18,7 +18,9 @@ const statusLabel: Record<DiagnosticItem["status"], string> = {
       <span class="category">{{ item.category }}</span>
       <span class="label">{{ item.label }}</span>
       <span class="status" :data-status="item.status">{{ statusLabel[item.status] }}</span>
-      <span class="value">{{ item.value || "—" }}</span>
+      <span class="value" :data-empty="item.value === '' || item.value === 'Unknown' || item.value === 'N/A'">
+        {{ item.value || "—" }}
+      </span>
       <span class="reason">{{ item.reason || "" }}</span>
     </div>
   </section>
@@ -27,13 +29,13 @@ const statusLabel: Record<DiagnosticItem["status"], string> = {
 <style scoped>
 .diagnostics {
   display: grid;
-  gap: 2px;
+  gap: 3px;
 }
 
 .row {
   display: grid;
-  grid-template-columns: 120px 140px 96px minmax(0, 1fr) minmax(0, 1.3fr);
-  gap: 10px;
+  grid-template-columns: 128px 156px 92px minmax(0, 1fr) minmax(0, 1.35fr);
+  gap: 8px;
   align-items: start;
 }
 
@@ -64,6 +66,10 @@ const statusLabel: Record<DiagnosticItem["status"], string> = {
 .value {
   color: #d8dee9;
   word-break: break-word;
+}
+
+.value[data-empty="true"] {
+  color: rgba(216, 222, 233, 0.55);
 }
 
 .reason {

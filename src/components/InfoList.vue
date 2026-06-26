@@ -16,7 +16,9 @@ defineEmits<{
   <div v-else class="info-list">
     <div v-for="(item, index) in info" :key="index" class="info-row">
       <span class="label">{{ item.label }}:</span>
-      <span class="value">{{ item.value }}</span>
+      <span class="value" :data-empty="item.value === '' || item.value === 'Unknown' || item.value === 'N/A'">
+        {{ item.value || "—" }}
+      </span>
     </div>
     <button class="details-link" @click="$emit('details')">View details →</button>
   </div>
@@ -25,33 +27,39 @@ defineEmits<{
 <style scoped>
 .loading {
   color: #a3be8c;
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .info-list {
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
 }
 
 .info-row {
-  gap: 12px;
+  display: grid;
+  grid-template-columns: 172px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
   padding: 0;
 }
 
 .label {
   color: #88c0d0;
   font-weight: 500;
-  letter-spacing: 0.02em;
-  max-width: 160px;
-  min-width: 160px;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
 }
 
 .value {
   color: #d8dee9;
   word-break: break-word;
-  max-width: 380px;
+  min-width: 0;
+}
+
+.value[data-empty="true"] {
+  color: rgba(216, 222, 233, 0.55);
 }
 
 .details-link {
@@ -62,11 +70,13 @@ defineEmits<{
   color: #88c0d0;
   font: inherit;
   cursor: pointer;
+  margin-top: 4px;
 }
 
 @media (max-width: 768px) {
-  .label {
-    min-width: 0;
+  .info-row {
+    grid-template-columns: 1fr;
+    gap: 2px;
   }
 }
 </style>

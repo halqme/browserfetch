@@ -1,14 +1,25 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 
 import { useSystemInfo } from "./composables/useSystemInfo";
 import { useOSDetector } from "./composables/useOSDetector";
 import AsciiHeader from "./components/AsciiHeader.vue";
 import DiagnosticsView from "./components/DiagnosticsView.vue";
 import InfoList from "./components/InfoList.vue";
+import TerminalWindow from "./components/TerminalWindow.vue";
 
 const { topInfo, diagnostics, loading } = useSystemInfo();
 const { detectedOS } = useOSDetector(topInfo);
+
+const browserName = computed(() => {
+  const browserItem = diagnostics.value.find((item) => item.label === "Browser");
+  return String(browserItem?.value || "browser");
+});
+
+const browserEngine = computed(() => {
+  const engineItem = diagnostics.value.find((item) => item.label === "Browser Engine");
+  return String(engineItem?.value || "engine");
+});
 
 const view = ref<"summary" | "detail">("summary");
 
@@ -36,20 +47,22 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="app-shell">
-    <main class="fastfetch">
-      <div class="content">
-        <AsciiHeader :os="detectedOS" />
-        <InfoList
-          v-if="view === 'summary'"
-          :info="topInfo"
-          :loading="loading"
-          @details="openView('detail')"
-        />
-        <div v-else class="detail-body">
-          <DiagnosticsView :diagnostics="diagnostics" />
-          <button class="detail-link" @click="openView('summary')">View summary</button>
+    <main class="desktop">
+      <TerminalWindow :prompt="`${browserName}@${browserEngine} %`" command="browserfetch">
+        <div class="content">
+          <AsciiHeader :os="detectedOS" />
+          <InfoList
+            v-if="view === 'summary'"
+            :info="topInfo"
+            :loading="loading"
+            @details="openView('detail')"
+          />
+          <div v-else class="detail-body">
+            <DiagnosticsView :diagnostics="diagnostics" />
+            <button class="detail-link" @click="openView('summary')">View summary</button>
+          </div>
         </div>
-      </div>
+      </TerminalWindow>
     </main>
   </div>
 </template>
@@ -59,23 +72,26 @@ onBeforeUnmount(() => {
   font-family:
     "SF Mono", "Monaco", "Inconsolata", "Fira Mono", "Droid Sans Mono", "Source Code Pro", monospace;
   min-height: 100vh;
-  background: linear-gradient(135deg, #242933 0%, #2d323b 100%);
+  background:
+    radial-gradient(circle at top, rgba(76, 86, 106, 0.38), transparent 42%),
+    linear-gradient(135deg, #1b2027 0%, #242932 52%, #15191f 100%);
   color: #c0c5ce;
   min-width: 320px;
 }
 
-.fastfetch {
-  padding: 24px 48px 32px;
+.desktop {
+  display: grid;
+  place-items: center;
+  padding: 24px;
   min-height: 100vh;
-  font-size: 11px;
-  line-height: 1;
 }
 
 .content {
   display: flex;
-  gap: 32px;
-  max-width: 980px;
-  margin: 0 auto;
+  gap: 28px;
+  align-items: flex-start;
+  font-size: 11px;
+  line-height: 1.12;
 }
 
 .detail-body {
@@ -95,12 +111,13 @@ onBeforeUnmount(() => {
 }
 
 @media (max-width: 512px) {
-  .fastfetch {
-    padding: 16px;
+  .desktop {
+    padding: 12px;
   }
 
   .content {
     flex-direction: column;
+    gap: 20px;
   }
 }
 </style>
