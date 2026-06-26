@@ -81,6 +81,64 @@ describe("buildDiagnostics", () => {
       value: "None",
     });
   });
+
+  it("marks unavailable memory and gpu with reasons", () => {
+    const diagnostics = buildDiagnostics({
+      os: "macOS",
+      host: "local",
+      browser: { engine: "WebKit", browser: "Safari", version: "18" },
+      display: {
+        resolution: "1440x900",
+        orientation: "landscape",
+        colorDepth: "24-bit",
+        pixelRatio: "2x",
+        theme: "Dark",
+      },
+      hardware: {
+        cpuCores: 8,
+        memory: "Unknown",
+        jsMemory: "N/A",
+        gpu: "Not available",
+        gpuVendor: "N/A",
+        webgl: "N/A",
+        battery: null,
+        touch: "Yes",
+        maxTouchPoints: 5,
+        vibration: "Supported",
+      },
+      network: {
+        connection: "wifi",
+        online: "Online",
+        referrer: "None",
+      },
+      storage: {
+        cookies: "Enabled",
+        localStorage: "Blocked",
+        sessionStorage: "Available",
+        indexedDB: "Available",
+        pdfViewer: "Yes",
+      },
+      features: {
+        webdriver: "No",
+        doNotTrack: "Disabled",
+        webAssembly: "Available",
+        serviceWorker: "Available",
+        geolocation: "Available",
+        bluetooth: "N/A",
+        usb: "N/A",
+        serial: "N/A",
+      },
+    });
+
+    expect(diagnostics.find((item) => item.label === "Memory")).toMatchObject({
+      status: "unavailable",
+      reason: "Device Memory API not supported",
+    });
+    expect(diagnostics.find((item) => item.label === "GPU")).toMatchObject({
+      status: "unavailable",
+      reason: "WebGL renderer not available",
+    });
+  });
 });
 
 describe("groupDiagnosticsByCategory", () => {

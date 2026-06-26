@@ -19,6 +19,8 @@ const PERMISSION_REQUIRED = "Permission or secure context required";
 const SECURE_CONTEXT_REQUIRED = "Secure context required";
 const BATTERY_UNAVAILABLE = "Battery API not supported";
 const JS_MEMORY_UNAVAILABLE = "performance.memory is not available";
+const DEVICE_MEMORY_UNAVAILABLE = "Device Memory API not supported";
+const GPU_UNAVAILABLE = "WebGL renderer not available";
 const GPU_VENDOR_UNAVAILABLE = "WEBGL_debug_renderer_info is not available";
 const WEBGL_UNAVAILABLE = "WebGL context not available";
 const CONNECTION_UNAVAILABLE = "Network Information API not supported";
@@ -130,9 +132,9 @@ export function buildDiagnostics(sources: DiagnosticSources): DiagnosticItem[] {
     availableItem("Pixel Ratio", "Display", sources.display.pixelRatio),
 
     availableItem("CPU Cores", "Hardware", sources.hardware.cpuCores, true),
-    availableItem("Memory", "Hardware", sources.hardware.memory, true),
+    availabilityItem("Memory", "Hardware", sources.hardware.memory, DEVICE_MEMORY_UNAVAILABLE, true),
     availabilityItem("JS Heap", "Hardware", sources.hardware.jsMemory, JS_MEMORY_UNAVAILABLE),
-    availableItem("GPU", "Hardware", sources.hardware.gpu, true),
+    availabilityItem("GPU", "Hardware", sources.hardware.gpu, GPU_UNAVAILABLE, true),
     availableItem("Theme", "Display", sources.display.theme, true),
     availabilityItem("GPU Vendor", "Hardware", sources.hardware.gpuVendor, GPU_VENDOR_UNAVAILABLE),
     availabilityItem("WebGL", "Hardware", sources.hardware.webgl, WEBGL_UNAVAILABLE),
