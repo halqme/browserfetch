@@ -37,7 +37,7 @@ describe("buildDiagnostics", () => {
       },
       storage: {
         cookies: "Enabled",
-        localStorage: "Available",
+        localStorage: "Blocked",
         sessionStorage: "Available",
         indexedDB: "Available",
         pdfViewer: "Yes",
@@ -71,6 +71,14 @@ describe("buildDiagnostics", () => {
     expect(diagnostics.find((item) => item.label === "Geolocation")).toMatchObject({
       status: "conditional",
       reason: "Permission or secure context required",
+    });
+    expect(diagnostics.find((item) => item.label === "LocalStorage")).toMatchObject({
+      status: "unavailable",
+      reason: "Storage access blocked",
+    });
+    expect(diagnostics.find((item) => item.label === "Referrer")).toMatchObject({
+      status: "available",
+      value: "None",
     });
   });
 });
@@ -108,7 +116,7 @@ describe("groupDiagnosticsByCategory", () => {
         },
         storage: {
           cookies: "Enabled",
-          localStorage: "Available",
+          localStorage: "Blocked",
           sessionStorage: "Available",
           indexedDB: "Available",
           pdfViewer: "Yes",

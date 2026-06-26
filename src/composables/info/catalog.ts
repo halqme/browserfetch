@@ -15,14 +15,23 @@ const CATEGORY_ORDER: InfoCategory[] = [
   "Web APIs",
 ];
 
-const UNAVAILABLE = "Browser API not supported";
 const PERMISSION_REQUIRED = "Permission or secure context required";
 const SECURE_CONTEXT_REQUIRED = "Secure context required";
 const BATTERY_UNAVAILABLE = "Battery API not supported";
+const JS_MEMORY_UNAVAILABLE = "performance.memory is not available";
+const GPU_VENDOR_UNAVAILABLE = "WEBGL_debug_renderer_info is not available";
+const WEBGL_UNAVAILABLE = "WebGL context not available";
+const CONNECTION_UNAVAILABLE = "Network Information API not supported";
+const STORAGE_UNAVAILABLE = "Storage access blocked";
+const VIBRATION_UNAVAILABLE = "Vibration API not supported";
+const WEBASSEMBLY_UNAVAILABLE = "WebAssembly not supported";
+const SERVICE_WORKER_UNAVAILABLE = "Service Worker API not supported";
+const GEOLOCATION_UNAVAILABLE = "Geolocation API not supported";
+const API_UNAVAILABLE = "Browser API not supported";
 
 function isUnavailableValue(value: string | number | null): boolean {
   const normalized = String(value ?? "").trim().toLowerCase();
-  return ["", "n/a", "na", "—", "unknown", "blocked", "none", "not available"].includes(
+  return ["", "n/a", "na", "—", "unknown", "blocked", "not available"].includes(
     normalized,
   );
 }
@@ -51,23 +60,7 @@ function availableItem(
   value: string | number,
   showOnTop = false,
 ): DiagnosticItem {
-  return item({
-    label,
-    category,
-    value,
-    status: isUnavailableValue(value) ? "unavailable" : "available",
-    showOnTop,
-  });
-}
-
-function conditionalItem(
-  label: string,
-  category: InfoCategory,
-  value: string | number,
-  reason: string,
-  showOnTop = false,
-): DiagnosticItem {
-  return item({ label, category, value, status: "conditional", reason, showOnTop });
+  return item({ label, category, value, status: "available", showOnTop });
 }
 
 function unavailableItem(
@@ -80,15 +73,41 @@ function unavailableItem(
   return item({ label, category, value, status: "unavailable", reason, showOnTop });
 }
 
-function browserApiItem(label: string, value: string): DiagnosticItem {
+function conditionalItem(
+  label: string,
+  category: InfoCategory,
+  value: string | number,
+  reason: string,
+  showOnTop = false,
+): DiagnosticItem {
+  return item({ label, category, value, status: "conditional", reason, showOnTop });
+}
+
+function availabilityItem(
+  label: string,
+  category: InfoCategory,
+  value: string | number,
+  unavailableReason: string,
+  showOnTop = false,
+): DiagnosticItem {
   return isUnavailableValue(value)
-    ? unavailableItem(label, "Web APIs", value, UNAVAILABLE)
+    ? unavailableItem(label, category, value, unavailableReason, showOnTop)
+    : availableItem(label, category, value, showOnTop);
+}
+
+function browserApiItem(
+  label: string,
+  value: string,
+  unavailableReason: string = API_UNAVAILABLE,
+): DiagnosticItem {
+  return isUnavailableValue(value)
+    ? unavailableItem(label, "Web APIs", value, unavailableReason)
     : conditionalItem(label, "Web APIs", value, PERMISSION_REQUIRED);
 }
 
 function secureContextApiItem(label: string, value: string): DiagnosticItem {
   return isUnavailableValue(value)
-    ? unavailableItem(label, "Web APIs", value, UNAVAILABLE)
+    ? unavailableItem(label, "Web APIs", value, SERVICE_WORKER_UNAVAILABLE)
     : conditionalItem(label, "Web APIs", value, SECURE_CONTEXT_REQUIRED);
 }
 
@@ -112,33 +131,33 @@ export function buildDiagnostics(sources: DiagnosticSources): DiagnosticItem[] {
 
     availableItem("CPU Cores", "Hardware", sources.hardware.cpuCores, true),
     availableItem("Memory", "Hardware", sources.hardware.memory, true),
-    availableItem("JS Heap", "Hardware", sources.hardware.jsMemory),
+    availabilityItem("JS Heap", "Hardware", sources.hardware.jsMemory, JS_MEMORY_UNAVAILABLE),
     availableItem("GPU", "Hardware", sources.hardware.gpu, true),
     availableItem("Theme", "Display", sources.display.theme, true),
-    availableItem("GPU Vendor", "Hardware", sources.hardware.gpuVendor),
-    availableItem("WebGL", "Hardware", sources.hardware.webgl),
+    availabilityItem("GPU Vendor", "Hardware", sources.hardware.gpuVendor, GPU_VENDOR_UNAVAILABLE),
+    availabilityItem("WebGL", "Hardware", sources.hardware.webgl, WEBGL_UNAVAILABLE),
     sources.hardware.battery === null
       ? unavailableItem("Battery", "Hardware", "N/A", BATTERY_UNAVAILABLE)
       : availableItem("Battery", "Hardware", sources.hardware.battery),
 
-    availableItem("Connection", "Platform", sources.network.connection),
+    availabilityItem("Connection", "Platform", sources.network.connection, CONNECTION_UNAVAILABLE),
     availableItem("Online", "Platform", sources.network.online),
     availableItem("Touch", "Platform", sources.hardware.touch),
     availableItem("Max Touch Points", "Platform", sources.hardware.maxTouchPoints),
-    availableItem("Vibration", "Platform", sources.hardware.vibration),
+    availabilityItem("Vibration", "Platform", sources.hardware.vibration, VIBRATION_UNAVAILABLE),
 
     availableItem("Cookies", "Storage / Privacy", sources.storage.cookies),
-    availableItem("LocalStorage", "Storage / Privacy", sources.storage.localStorage),
-    availableItem("SessionStorage", "Storage / Privacy", sources.storage.sessionStorage),
-    availableItem("IndexedDB", "Storage / Privacy", sources.storage.indexedDB),
+    availabilityItem("LocalStorage", "Storage / Privacy", sources.storage.localStorage, STORAGE_UNAVAILABLE),
+    availabilityItem("SessionStorage", "Storage / Privacy", sources.storage.sessionStorage, STORAGE_UNAVAILABLE),
+    availabilityItem("IndexedDB", "Storage / Privacy", sources.storage.indexedDB, STORAGE_UNAVAILABLE),
     availableItem("PDF Viewer", "Storage / Privacy", sources.storage.pdfViewer),
     availableItem("WebDriver", "Storage / Privacy", sources.features.webdriver),
     availableItem("DoNotTrack", "Storage / Privacy", sources.features.doNotTrack),
     availableItem("Referrer", "Storage / Privacy", sources.network.referrer),
 
-    availableItem("WebAssembly", "Web APIs", sources.features.webAssembly),
+    availabilityItem("WebAssembly", "Web APIs", sources.features.webAssembly, WEBASSEMBLY_UNAVAILABLE),
     secureContextApiItem("Service Worker", sources.features.serviceWorker),
-    browserApiItem("Geolocation", sources.features.geolocation),
+    browserApiItem("Geolocation", sources.features.geolocation, GEOLOCATION_UNAVAILABLE),
     browserApiItem("Bluetooth", sources.features.bluetooth),
     browserApiItem("USB", sources.features.usb),
     browserApiItem("Serial", sources.features.serial),
