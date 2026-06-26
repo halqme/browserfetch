@@ -76,7 +76,20 @@ defineEmits<{
 @media (max-width: 768px) {
   .info-row {
     grid-template-columns: 1fr;
-    gap: 2px;
+    gap: 1px;
+    padding: 0 0 0 12px;
+    border-left: 1px solid rgba(216, 222, 233, 0.18);
+  }
+
+  .label {
+    color: #88c0d0;
+    font-size: 11px;
+    text-transform: none;
+    letter-spacing: 0.01em;
+  }
+
+  .value {
+    padding-left: 10px;
   }
 }
 </style>
