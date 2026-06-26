@@ -146,6 +146,7 @@ function toDiagnosticSources(snapshot: SystemInfoSnapshot): DiagnosticSources {
       pixelRatio: snapshot.display.pixelRatio,
       theme: snapshot.display.theme,
     },
+    platform: snapshot.platform,
     hardware: {
       cpuCores: snapshot.hardware.cpuCores,
       memory: snapshot.hardware.memory,

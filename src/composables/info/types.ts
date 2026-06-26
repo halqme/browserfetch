@@ -38,6 +38,7 @@ export interface DiagnosticSources {
     pixelRatio: string | number;
     theme: string;
   };
+  platform: string;
   hardware: {
     cpuCores: string | number;
     memory: string;

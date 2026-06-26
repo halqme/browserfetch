@@ -142,6 +142,7 @@ export function buildDiagnostics(sources: DiagnosticSources): DiagnosticItem[] {
       ? unavailableItem("Battery", "Hardware", "N/A", BATTERY_UNAVAILABLE)
       : availableItem("Battery", "Hardware", sources.hardware.battery),
 
+    availableItem("Platform", "Platform", sources.platform),
     availabilityItem("Connection", "Platform", sources.network.connection, CONNECTION_UNAVAILABLE),
     availableItem("Online", "Platform", sources.network.online),
     availableItem("Touch", "Platform", sources.hardware.touch),
