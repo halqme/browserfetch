@@ -45,6 +45,8 @@ withDefaults(
     0 30px 80px rgba(0, 0, 0, 0.45),
     inset 0 1px 0 rgba(255, 255, 255, 0.04);
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }
 
 .titlebar {
@@ -98,7 +100,8 @@ withDefaults(
 
 .terminal-body {
   padding: 24px 28px 28px;
-  height: calc(100% - 42px);
+  flex: 1;
+  min-height: 0;
   overflow: auto;
 }
 
